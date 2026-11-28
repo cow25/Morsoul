@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class ScanController : MonoBehaviour
 {
+    public static ScanController Instance { get; private set; }
+
     public float maxFocus = 100f;
     public float currentFocus = 100f; 
     public float focusDrainPerSecond = 15f;
@@ -49,7 +51,10 @@ public class ScanController : MonoBehaviour
 
     private void Start()
     {
+        SetAetherSight(false);
+        Shader.DisableKeyword("_AETHER_SIGHT_ACTIVE");
         var core = Morsoul.Core.CoreRuntime.Ensure();
+        core.Session.UnlockTool(Morsoul.Data.Tool.GolemEye);
         maxFocus = core.Focus.Maximum;
         currentFocus = core.Focus.Percent;
         _lastZeroCost = core.ZeroScanFocusCost;
@@ -60,8 +65,14 @@ public class ScanController : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        Instance = this;
+    }
+
     private void OnEnable()
     {
+        Instance = this;
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -71,7 +82,11 @@ public class ScanController : MonoBehaviour
         SetAetherSight(false);
     }
 
-    private void OnDestroy() => SetAetherSight(false);
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        SetAetherSight(false);
+    }
 
     private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
@@ -79,6 +94,11 @@ public class ScanController : MonoBehaviour
         _cachedOutlineRenderers = null;
         _cachedCam = null;
         _visualsMayBeActive = false;
+        _isScanning = false;
+        _currentScanProgress = 0f;
+        Shader.SetGlobalFloat("_ScanProgress", 0f);
+        SetAetherSight(false);
+        Shader.DisableKeyword("_AETHER_SIGHT_ACTIVE");
     }
 
     private void SetAetherSight(bool active)
@@ -102,6 +122,12 @@ public class ScanController : MonoBehaviour
 
         var core = Morsoul.Core.CoreRuntime.Ensure();
         var session = core.Session;
+        if (session != null && session.CurrentSceneMode != Morsoul.Core.SceneMode.Mode3D)
+        {
+            _isScanning = false;
+            SetAetherSight(false);
+            return;
+        }
         bool zeroCost = core.ZeroScanFocusCost;
         bool hasAether = session != null && session.Tools.Contains(Morsoul.Data.Tool.AetherSight);
         if (!hasAether && IsAetherSightActive)
@@ -124,10 +150,9 @@ public class ScanController : MonoBehaviour
             HUDManager.Instance?.UpdateFocusCost(zeroCost ? 0f : FocusDrainRate);
         }
 
-        // 2. Check for Focus: Prologue reboots on 0 Focus; Cases 1+ allow strained scan when held empty (latches StrainedScanUsed).
+        // 2. Check for Focus: Golem Eye cannot be used once Focus is depleted (unless ZeroScanFocusCost is active).
         bool wasScanning = _isScanning;
-        bool isPrologue = session != null && session.CurrentCase == 0;
-        bool canManualScan = manualScan && (zeroCost || !core.Focus.IsDepleted || !isPrologue);
+        bool canManualScan = manualScan && (zeroCost || !core.Focus.IsDepleted);
         if (canManualScan || forcedScan)
         {
             _isScanning = true;
@@ -163,14 +188,6 @@ public class ScanController : MonoBehaviour
         UpdateClueParticles();
     }
 
-    private static void HideClueVisuals(ClueNode clue, Transform outlineVisual)
-    {
-        if (clue.scanParticles != null && clue.scanParticles.isPlaying)
-            clue.scanParticles.Stop();
-        if (outlineVisual != null && outlineVisual.TryGetComponent<MeshRenderer>(out var mr))
-            mr.enabled = false;
-    }
-
     private void EnsureClueCache()
     {
         if (_cachedClues != null && (_cachedClues.Length == 0 || _cachedClues[0] != null))
@@ -194,8 +211,8 @@ public class ScanController : MonoBehaviour
         bool aetherActive = hasAether && IsAetherSightActive;
         bool scanActive = _currentScanProgress > 0.1f && _isScanning;
 
-        // If we are actively scanning or Aether Sight is active, check what is on screen
-        if (scanActive || aetherActive)
+        // Clue scan particles & outlines only appear while Golem Eye scan is active.
+        if (scanActive)
         {
             _visualsMayBeActive = true;
             if (_cachedCam == null) _cachedCam = Camera.main;
@@ -207,14 +224,20 @@ public class ScanController : MonoBehaviour
             {
                 ClueNode clue = _cachedClues[i];
                 if (clue == null || !clue.gameObject.activeInHierarchy) continue;
-                bool needsAether = clue.requiredTool == ClueNode.Tool.AetherSight || clue.requiredTool == ClueNode.Tool.Both;
-                bool needsGolemEye = clue.requiredTool == ClueNode.Tool.GolemEye || clue.requiredTool == ClueNode.Tool.Both;
+                bool canAcquire = Morsoul.Core.ClueAcquisition.TryCanAcquire(core, clue.id, out var clueData, out _);
+                bool needsAether = clue.requiredTool == ClueNode.Tool.AetherSight || clue.requiredTool == ClueNode.Tool.Both
+                    || (clueData != null && (clueData.requiredTool == Morsoul.Data.Tool.AetherSight
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSight
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSightPlusGolemEye));
+                bool needsGolemEye = clue.requiredTool == ClueNode.Tool.GolemEye || clue.requiredTool == ClueNode.Tool.Both
+                    || (clueData != null && (clueData.requiredTool == Morsoul.Data.Tool.GolemEye
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.GolemEyeScan
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSightPlusGolemEye));
                 MeshRenderer outlineMr = _cachedOutlineRenderers[i];
 
-                bool blocked = (needsAether && !aetherActive)
-                    || (needsGolemEye && !hasGolemEye)
-                    || (!needsAether && !scanActive)
-                    || (clue.requiredTool == ClueNode.Tool.Both && !scanActive);
+                bool blocked = !canAcquire
+                    || (needsAether && !aetherActive)
+                    || (needsGolemEye && !hasGolemEye);
 
                 if (blocked)
                 {

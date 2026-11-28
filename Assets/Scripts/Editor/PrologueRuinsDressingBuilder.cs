@@ -132,6 +132,9 @@ namespace Morsoul.Editor
                     go.transform.position, Vector3.zero, Vector3.one * 0.55f, stripLights: true);
                 if (crystal != null)
                 {
+                    // Static batching merges the mesh into a scene batch and breaks runtime Inspect cloning bounds.
+                    foreach (var t in crystal.GetComponentsInChildren<Transform>(true))
+                        GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
                     foreach (var c in crystal.GetComponentsInChildren<Collider>(true))
                         Object.DestroyImmediate(c);
                 }

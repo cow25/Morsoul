@@ -17,7 +17,7 @@ MonoBehaviour:
   type: 0
   caseId: 1
   acquisition: 0
-  requiredTool: 1
+  requiredTool: 0
   requiredFlag: 
   description: Heavy Dwarven multi-pin cylinder lock; <b>tumblers and pins pristine</b> with <b>zero tool marks, shearing, or acid burns</b>. Must have been opened with an <b>authentic key</b>.
   dissonanceKeyword: 

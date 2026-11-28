@@ -15,9 +15,9 @@ namespace Morsoul.Core
                 reason = "Required story state is missing: " + clue.requiredFlag;
             else if (!HasTool(session, clue.requiredTool))
                 reason = "Required tool is locked: " + clue.requiredTool;
-            else if (clue.isBacktrackingOnly && session.CurrentCase <= 4)
+            else if (clue.isBacktrackingOnly && session.CurrentCase <= 4 && !HasTool(session, Tool.AetherSight))
                 reason = "This clue requires a post-Case-4 revisit.";
-            else if (log != null && (log.caseId != clue.caseId || session.CurrentCase < log.availableAfterCase))
+            else if (log != null && (log.caseId != clue.caseId || (session.CurrentCase < log.availableAfterCase && !HasTool(session, Tool.AetherSight))))
                 reason = "The runic log is not available yet.";
             else if (log != null && !HasTool(session, log.requiredTool))
                 reason = "The runic log requires: " + log.requiredTool;
@@ -41,6 +41,22 @@ namespace Morsoul.Core
                 }
             }
             return reason == null;
+        }
+
+        public static bool TryCanAcquire(CoreRuntime core, string clueId,
+            out ClueData clueData, out string reason)
+        {
+            clueData = null;
+            reason = null;
+            if (core == null || core.Session == null || string.IsNullOrEmpty(clueId))
+                return true;
+            clueData = core.ResolveClue(clueId);
+            if (clueData == null)
+                return true;
+            var log = clueData.type == ClueType.Latent
+                ? core.ResolveCase(clueData.caseId)?.latentLog
+                : null;
+            return CanAcquire(clueData, core.Session, log, out reason);
         }
 
         static bool HasTool(SessionState session, Tool tool) =>

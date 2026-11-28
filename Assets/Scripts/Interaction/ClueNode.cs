@@ -19,6 +19,12 @@ public class ClueNode : MonoBehaviour
     public GameObject inspectVisual;
 
     public bool IsScanned { get; private set; }
+    private State _initialState;
+
+    private void Awake()
+    {
+        _initialState = state;
+    }
 
     private void Start()
     {
@@ -55,5 +61,12 @@ public class ClueNode : MonoBehaviour
         {
             Debug.Log($"{kind} clue remains in the world.");
         }
+    }
+
+    public void ResetRuntimeState()
+    {
+        IsScanned = false;
+        state = _initialState;
+        if (kind == Kind.Item) gameObject.SetActive(true);
     }
 }

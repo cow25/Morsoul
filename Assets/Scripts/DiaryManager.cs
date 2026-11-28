@@ -16,7 +16,26 @@ public class DiaryManager : MonoBehaviour
         }
         Instance = this;
         transform.SetParent(null);
-        DontDestroyOnLoad(gameObject); 
+        DontDestroyOnLoad(gameObject);
+    }
+
+    private void Start()
+    {
+        Morsoul.Core.CoreRuntime.Ensure().Session.ResetOccurred += OnSessionReset;
+    }
+
+    private void OnDestroy()
+    {
+        if (Morsoul.Core.CoreRuntime.Instance != null)
+            Morsoul.Core.CoreRuntime.Instance.Session.ResetOccurred -= OnSessionReset;
+        if (Instance == this) Instance = null;
+    }
+
+    private void OnSessionReset()
+    {
+        ClearRuntimeClues();
+        foreach (var cn in FindObjectsByType<ClueNode>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            cn?.ResetRuntimeState();
     }
 
     public void AddClue(ClueNode clue)
@@ -76,5 +95,10 @@ public class DiaryManager : MonoBehaviour
             if (c != null && c.id == clueId) return true;
         }
         return false;
+    }
+
+    public void ClearRuntimeClues()
+    {
+        collectedClues.Clear();
     }
 }

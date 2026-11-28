@@ -37,38 +37,41 @@ public class InteractionProbe : MonoBehaviour
         {
             if (hit.collider.TryGetComponent(out ClueNode clue))
             {
-                _scanController ??= FindAnyObjectByType<ScanController>();
+                if (_scanController == null)
+                    _scanController = ScanController.Instance != null ? ScanController.Instance : FindAnyObjectByType<ScanController>();
                 var core = Morsoul.Core.CoreRuntime.Instance;
                 var session = core?.Session;
+                bool isScanning = _scanController != null && _scanController.IsScanning;
 
-                bool needsAether = clue.requiredTool == ClueNode.Tool.AetherSight || clue.requiredTool == ClueNode.Tool.Both;
+                bool canAcquire = Morsoul.Core.ClueAcquisition.TryCanAcquire(core, clue.id, out var clueData, out string lockReason);
+                bool needsAether = clue.requiredTool == ClueNode.Tool.AetherSight || clue.requiredTool == ClueNode.Tool.Both
+                    || (clueData != null && (clueData.requiredTool == Morsoul.Data.Tool.AetherSight
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSight
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSightPlusGolemEye));
                 bool hasAether = session != null && session.Tools.Contains(Morsoul.Data.Tool.AetherSight);
                 bool aetherActive = hasAether && _scanController != null && _scanController.IsAetherSightActive;
-                bool needsGolemEye = clue.requiredTool == ClueNode.Tool.GolemEye || clue.requiredTool == ClueNode.Tool.Both;
+                bool needsGolemEye = clue.requiredTool == ClueNode.Tool.GolemEye || clue.requiredTool == ClueNode.Tool.Both
+                    || (clueData != null && (clueData.requiredTool == Morsoul.Data.Tool.GolemEye
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.GolemEyeScan
+                        || clueData.acquisition == Morsoul.Data.AcquisitionMethod.AetherSightPlusGolemEye));
                 bool hasGolemEye = session != null && session.Tools.Contains(Morsoul.Data.Tool.GolemEye);
-                if ((needsAether && !aetherActive) || (needsGolemEye && !hasGolemEye))
+
+                if (!canAcquire || (needsAether && !aetherActive) || (needsGolemEye && !hasGolemEye))
                 {
-                    HUDManager.Instance?.HideInteractionPrompt();
+                    if (clue.state != ClueNode.State.Hidden || isScanning || (needsAether && aetherActive))
+                    {
+                        string msg = !canAcquire && !string.IsNullOrEmpty(lockReason)
+                            ? lockReason
+                            : (needsAether && !aetherActive ? "Activate Aether Sight [1] to inspect." : "Required ability is locked.");
+                        HUDManager.Instance?.ShowInteractionPrompt("Locked", msg);
+                    }
+                    else
+                    {
+                        HUDManager.Instance?.HideInteractionPrompt();
+                    }
                     return;
                 }
 
-                if (core != null && session != null && !string.IsNullOrEmpty(clue.id))
-                {
-                    var clueData = core.ResolveClue(clue.id);
-                    if (clueData != null)
-                    {
-                        var log = clueData.type == Morsoul.Data.ClueType.Latent
-                            ? core.ResolveCase(clueData.caseId)?.latentLog
-                            : null;
-                        if (!Morsoul.Core.ClueAcquisition.CanAcquire(clueData, session, log, out _))
-                        {
-                            HUDManager.Instance?.HideInteractionPrompt();
-                            return;
-                        }
-                    }
-                }
-
-                bool isScanning = _scanController != null && _scanController.IsScanning;
                 if (!clue.IsScanned && !isScanning)
                 {
                     HUDManager.Instance?.HideInteractionPrompt();

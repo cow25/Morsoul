@@ -146,6 +146,30 @@ namespace Morsoul.Tests
         }
 
         [Test]
+        public void BacktrackingRunicLog_CollectableEarlyWhenAetherSightUnlocked()
+        {
+            var latent = ScriptableObject.CreateInstance<ClueData>();
+            latent.id = "L1_01";
+            latent.caseId = 1;
+            latent.type = ClueType.Latent;
+            latent.acquisition = AcquisitionMethod.AetherSight;
+            latent.requiredTool = Tool.AetherSight;
+            latent.isBacktrackingOnly = true;
+            var log = ScriptableObject.CreateInstance<RunicLogData>();
+            log.id = 1;
+            log.caseId = 1;
+            log.requiredTool = Tool.AetherSight;
+            log.availableAfterCase = 4;
+            _assets.Add(latent);
+            _assets.Add(log);
+
+            _session.CurrentCase = 1;
+            Assert.IsFalse(ClueAcquisition.CanAcquire(latent, _session, log, out _));
+            _session.UnlockTool(Tool.AetherSight);
+            Assert.IsTrue(ClueAcquisition.CanAcquire(latent, _session, log, out _));
+        }
+
+        [Test]
         public void LockedBoard_DoesNotReceiveRecoveryOrLoseItsHistory()
         {
             var board = _session.GetOrCreateBoardState(1);

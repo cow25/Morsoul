@@ -17,7 +17,7 @@ namespace Morsoul.Core
             foreach (var r in renderers)
             {
                 if (r == null || !r.enabled) continue;
-                if (r is ParticleSystemRenderer) continue;
+                if (r is ParticleSystemRenderer || r.isPartOfStaticBatch) continue;
                 if (!hasAny)
                 {
                     bounds = r.bounds;

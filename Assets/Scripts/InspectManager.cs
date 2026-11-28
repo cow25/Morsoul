@@ -194,20 +194,9 @@ public class InspectManager : MonoBehaviour
     {
         if (clue == null || _isInspecting || Morsoul.Core.PauseMenuController.AnyModalOrPauseOpen) return;
 
-        Morsoul.Data.ClueData clueData = null;
         var core = Morsoul.Core.CoreRuntime.Instance;
-        if (core != null && core.Session != null && !string.IsNullOrEmpty(clue.id))
-        {
-            clueData = core.ResolveClue(clue.id);
-            if (clueData != null)
-            {
-                var log = clueData.type == Morsoul.Data.ClueType.Latent
-                    ? core.ResolveCase(clueData.caseId)?.latentLog
-                    : null;
-                if (!Morsoul.Core.ClueAcquisition.CanAcquire(clueData, core.Session, log, out _))
-                    return;
-            }
-        }
+        if (!Morsoul.Core.ClueAcquisition.TryCanAcquire(core, clue.id, out var clueData, out _))
+            return;
 
         _isInspecting = true;
 
@@ -233,7 +222,7 @@ public class InspectManager : MonoBehaviour
             : string.Empty;
         string fullText = $"{toast}{bodyText}\n\n[Drag] Rotate   |   [Scroll] Zoom   |   [E / ESC] Close";
 
-        ShowInspectOverlay(fullText, ResolveSourceVisual(clue), returnToJournal: false, onClosed: null);
+        ShowInspectOverlay(fullText, ResolveSourceVisual(clue, clueData), returnToJournal: false, onClosed: null);
     }
 
     /// <summary>
@@ -261,7 +250,7 @@ public class InspectManager : MonoBehaviour
         {
             if (cn != null && cn.id == clueData.id)
             {
-                sourceVisual = ResolveSourceVisual(cn);
+                sourceVisual = ResolveSourceVisual(cn, clueData);
                 if (sourceVisual != null) break;
             }
         }
@@ -417,12 +406,23 @@ public class InspectManager : MonoBehaviour
         }
     }
 
-    private static GameObject ResolveSourceVisual(ClueNode clue)
+    private static GameObject ResolveSourceVisual(ClueNode clue, Morsoul.Data.ClueData clueData = null)
     {
         if (clue == null) return null;
-        return clue.GetComponentInChildren<MeshRenderer>() != null
+        GameObject candidate = HasUsableNonStaticRenderer(clue.gameObject)
             ? clue.gameObject
             : (clue.inspectVisual != null ? clue.inspectVisual : FindNearestSiblingVisual(clue));
+        if (candidate != null && !HasUsableNonStaticRenderer(candidate) && clueData != null && clueData.inspectPrefab != null)
+            return clueData.inspectPrefab;
+        return candidate != null ? candidate : clueData?.inspectPrefab;
+    }
+
+    private static bool HasUsableNonStaticRenderer(GameObject root)
+    {
+        if (root == null) return false;
+        foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(true))
+            if (mr != null && mr.enabled && !mr.isPartOfStaticBatch) return true;
+        return false;
     }
 
     private void BuildCenteredInspectClone(GameObject source)

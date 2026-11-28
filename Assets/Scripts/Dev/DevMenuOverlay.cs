@@ -341,7 +341,14 @@ namespace Morsoul.Dev
             Section("Danger zone");
             if (GUILayout.Button("Reset SessionState (flags/clues/case/logs)",
                     GUILayout.Width(320)))
+            {
                 s.Reset();
+                s.UnlockTool(Tool.GolemEye);
+            }
+
+            Section("Abilities / Tools");
+            DrawToolToggle(s, Tool.AetherSight, "Unlock Aether Sight");
+            DrawToolToggle(s, Tool.EmotionEcho, "Unlock Emotion Echo");
 
             Section("Prologue / Tutorial state");
             s.PrologueGateUnlocked = GUILayout.Toggle(s.PrologueGateUnlocked, "PrologueGateUnlocked");
@@ -381,6 +388,13 @@ namespace Morsoul.Dev
 
             Section($"All session flags ({s.Flags.Count})");
             foreach (var kv in s.Flags) DrawFlagToggle(s, kv.Key);
+        }
+
+        static void DrawToolToggle(SessionState s, Tool tool, string label)
+        {
+            bool has = s.HasTool(tool);
+            bool next = GUILayout.Toggle(has, label);
+            if (next != has) s.SetToolUnlocked(tool, next);
         }
 
         static void DrawFlagToggle(SessionState s, string flag)

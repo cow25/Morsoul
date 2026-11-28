@@ -71,7 +71,7 @@ namespace Morsoul.Data.Editor
                 AcquisitionMethod.AetherSightPlusGolemEye, Tool.AetherSight,
                 "After Brokk is freed, use Aether Sight and Golem Eye at the unsealed sub-lab terminal. The schematics contain operational formulas, fail-safe frequencies and manual core override commands for the ancient stabilizer.",
                 hasWorldPosition: true, worldPosition: new Vector2(0, 16),
-                inspectPrefabPath: Dfk + "Furnitures/dfk_desk_02.prefab");
+                inspectPrefabPath: "Assets/Prefabs/RunicLogs/RunicLog_04_BlueprintConsole.prefab");
             l4.requiredFlag = "Case4_BrokkFreed";
             var press = Move(Verb.Press, null, false, 0, false,
                 "Brokk was rushing quota! He forgot the bypass sequence and the lines blew. Simple industrial accident!");

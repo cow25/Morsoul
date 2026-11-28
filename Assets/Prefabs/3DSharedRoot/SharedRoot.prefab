@@ -694,7 +694,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c9c884cdcde3fb44bc879ed1aefc159, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionProbe
-  range: 4
+  range: 6
   interactLayer:
     serializedVersion: 2
     m_Bits: 64

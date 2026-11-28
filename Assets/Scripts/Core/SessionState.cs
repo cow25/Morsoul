@@ -440,6 +440,12 @@ namespace Morsoul.Core
         public IReadOnlyDictionary<int, Grade> Grades => _grades;
 
         public void UnlockTool(Tool tool) => _tools.Add(tool);
+        public void SetToolUnlocked(Tool tool, bool unlocked)
+        {
+            if (unlocked) _tools.Add(tool);
+            else _tools.Remove(tool);
+        }
+        public bool HasTool(Tool tool) => _tools.Contains(tool);
         public IReadOnlyCollection<Tool> Tools => _tools;
 
         // --- Save bridge --------------------------------------------------------
@@ -672,6 +678,8 @@ namespace Morsoul.Core
         }
 
         /// <summary>Clears everything (new game).</summary>
+        public event Action ResetOccurred;
+
         public void Reset()
         {
             PlayerName = "";
@@ -705,6 +713,7 @@ namespace Morsoul.Core
             _caseGradeStates.Clear();
             _tools.Clear();
             LastRestRealtime = -999f;
+            ResetOccurred?.Invoke();
         }
     }
 }

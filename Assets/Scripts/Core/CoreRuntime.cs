@@ -126,6 +126,7 @@ namespace Morsoul.Core
             }
             _instance = this;
             DontDestroyOnLoad(gameObject);
+            Session.UnlockTool(Morsoul.Data.Tool.GolemEye);
             // Auto-attach the scene-flow driver so CoreRuntime.Ensure()
             // always yields the full stack (bus + save + focus + session +
             // GSM + audio) for any publisher that boots Core lazily.

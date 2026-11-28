@@ -7815,6 +7815,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6302449740936491987, guid: 55780c077c5866aa08565ff65c87530c, type: 3}
   m_PrefabInstance: {fileID: 1443878333}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1464556491
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1473894020}
+    m_Modifications:
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7877687213262349425, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+      propertyPath: m_Name
+      value: RunicLog_01_Scroll
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+--- !u!4 &1464556492 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 74973097490060751, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
+  m_PrefabInstance: {fileID: 1464556491}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1473894019
 GameObject:
   m_ObjectHideFlags: 0
@@ -7847,6 +7909,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1290444946}
+  - {fileID: 1464556492}
   m_Father: {fileID: 674687880}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1473894021
@@ -7867,7 +7930,7 @@ MonoBehaviour:
   defaultDescription: 'Sub-floor alcove etching: pre-cataclysm equations for synthetic mana solvent volatility (Runic Log #1).'
   state: 0
   scanParticles: {fileID: 1290444947}
-  inspectVisual: {fileID: 178230, guid: bfb5063a60f6ab946b7818053c46d9d2, type: 3}
+  inspectVisual: {fileID: 7877687213262349425, guid: 9870d6208326a3c4f99db37ade46d5f3, type: 3}
 --- !u!65 &1473894022
 BoxCollider:
   m_ObjectHideFlags: 0

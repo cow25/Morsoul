@@ -24,4 +24,4 @@ MonoBehaviour:
   isBacktrackingOnly: 1
   hasWorldPosition: 1
   worldPosition: {x: 0, y: 4}
-  inspectPrefab: {fileID: 1165959372330002, guid: b29ecf6c6d8bc074fb2fa0418d400134, type: 3}
+  inspectPrefab: {fileID: 6313922856291017646, guid: 90bb87a57466a3e4787e4e2b43cc1822, type: 3}

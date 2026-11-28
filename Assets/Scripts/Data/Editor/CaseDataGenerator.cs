@@ -150,7 +150,7 @@ namespace Morsoul.Data.Editor
             EnsureFolder(folder);
 
             var c1 = Clue(folder, "C1_01", "Pristine Vault Lock", ClueType.Physical, 1,
-                AcquisitionMethod.Raycast3D, Tool.GolemEye,
+                AcquisitionMethod.Raycast3D, Tool.None,
                 "Heavy Dwarven multi-pin cylinder lock; <b>tumblers and pins pristine</b> with <b>zero tool marks, shearing, or acid burns</b>. Must have been opened with an <b>authentic key</b>.",
                 hasWorldPosition: true, worldPosition: new Vector2(0, 4),
                 inspectPrefabPath: Dfk + "Doors and Gates/dfk_door_01.prefab");
@@ -187,7 +187,7 @@ namespace Morsoul.Data.Editor
                 AcquisitionMethod.AetherSight, Tool.AetherSight,
                 "Pre-cataclysm formula on synthetic mana solvent flash points and sublimation rates. Required for Ending 3.",
                 isBacktrackingOnly: true, hasWorldPosition: true, worldPosition: new Vector2(0, 8),
-                inspectPrefabPath: Dfk + "Lightsources/dfk_crystal_01_blue.prefab");
+                inspectPrefabPath: "Assets/Prefabs/RunicLogs/RunicLog_01_Scroll.prefab");
 
             var interrogation = LoadOrCreate<InterrogationData>($"{folder}/INT_01.asset");
             interrogation.id = "INT_01";
@@ -314,7 +314,7 @@ namespace Morsoul.Data.Editor
                 AcquisitionMethod.AetherSight, Tool.AetherSight,
                 "Pre-cataclysm architectural rune etched into the tower's rear load-bearing masonry beam. Documents harmonic acoustic dissipation used to stabilize runaway mana resonance. Required for Ending 3; unobtainable on initial run.",
                 isBacktrackingOnly: true, hasWorldPosition: true, worldPosition: new Vector2(0, 8),
-                inspectPrefabPath: Dfk + "Lightsources/dfk_crystal_01_blue.prefab");
+                inspectPrefabPath: "Assets/Prefabs/RunicLogs/RunicLog_02_BeamRune.prefab");
 
             var c2Press0 = Move(Verb.Press, null, false, 0, false,
                 "Their kind can't control pure light! The second that heathen looked up, the air felt suffocating and the Lady lost her voice!");
@@ -421,8 +421,8 @@ namespace Morsoul.Data.Editor
                 hasWorldPosition: true, worldPosition: new Vector2(-4, 0),
                 inspectPrefabPath: Mfp + "Miscellaneous/rack_for_weapons_small.prefab");
             var c3 = Clue(folder, "C3_03", "Vane's Discarded Ritual Cloak", ClueType.Physical, 3,
-                AcquisitionMethod.EmotionEcho, Tool.EmotionEcho,
-                "Vane's discarded ritual cloak at the altar; read with <b>Emotion Echo</b>, revealing lingering residue of <b>fanatical zeal and deceit</b> tying him to the <b>Veiled Circle's Sanctum Core ritual</b>.",
+                AcquisitionMethod.Raycast3D, Tool.None,
+                "Vane's discarded ritual cloak at the altar, revealing lingering traces of <b>fanatical zeal and deceit</b> tying him to the <b>Veiled Circle's Sanctum Core ritual</b>.",
                 hasWorldPosition: true, worldPosition: new Vector2(-4, 4),
                 inspectPrefabPath: Dfk + "Decoration/Textiles/dfk_carpet_black_small.prefab");
             var c4 = Clue(folder, "C4_03", "Sealed Mana-Resin Canister", ClueType.Physical, 3,
@@ -448,7 +448,7 @@ namespace Morsoul.Data.Editor
                 AcquisitionMethod.AetherSight, Tool.AetherSight,
                 "Available only after Case 4, when Aether Sight is unlocked. Decrypted pre-cataclysm technical readout recording the catastrophic mana displacement event. Contains Elise Cochran's final transmission before the world reshaped, revealing the first tangible proof of her sacrifice.",
                 isBacktrackingOnly: true, hasWorldPosition: true, worldPosition: new Vector2(0, 4),
-                inspectPrefabPath: Dfk + "Lightsources/dfk_crystal_01_blue.prefab");
+                inspectPrefabPath: "Assets/Prefabs/RunicLogs/RunicLog_03_TelemetryCore.prefab");
 
             var pressMove = Move(Verb.Press, null, false, 0, false,
                 "The regional council granted me unrestricted access to sample fungal spread! My tools are delicate biological instruments, not weapons!");

@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Vane's Discarded Ritual Cloak
   type: 0
   caseId: 3
-  acquisition: 4
-  requiredTool: 2
+  acquisition: 0
+  requiredTool: 0
   requiredFlag: 
-  description: Vane's discarded ritual cloak at the altar; read with <b>Emotion Echo</b>, revealing lingering residue of <b>fanatical zeal and deceit</b> tying him to the <b>Veiled Circle's Sanctum Core ritual</b>.
+  description: Vane's discarded ritual cloak at the altar, revealing lingering traces of <b>fanatical zeal and deceit</b> tying him to the <b>Veiled Circle's Sanctum Core ritual</b>.
   dissonanceKeyword: 
   isBacktrackingOnly: 0
   hasWorldPosition: 1
